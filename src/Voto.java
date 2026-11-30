@@ -1,9 +1,18 @@
 public class Voto {
-    int numeroCandidato;
-    String cargo;
+    private String cargo;
+    private String numero;
+    private long timestamp;
 
-    public Voto(int numeroCandidato, String cargo) {
-        this.numeroCandidato = numeroCandidato;
+    // Construtor vazio (exigido pelo Firebase)
+    public Voto() {}
+
+    public Voto(String cargo, String numero) {
         this.cargo = cargo;
+        this.numero = numero;
+        this.timestamp = System.currentTimeMillis();
     }
+
+    public String getCargo() { return cargo; }
+    public String getNumero() { return numero; }
+    public long getTimestamp() { return timestamp; }
 }

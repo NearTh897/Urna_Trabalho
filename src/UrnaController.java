@@ -1,22 +1,53 @@
+import com.google.auth.oauth2.GoogleCredentials;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
+import com.google.cloud.firestore.Firestore;
+import com.google.firebase.cloud.FirestoreClient;
+
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 public class UrnaController {
     private TelaUrna tela;
     private List<Candidato> candidatos;
-    private List<Voto> votosRegistrados; // Simulando o banco de dados
     private String cargoAtual;
+    private Firestore db;
 
     public UrnaController(TelaUrna tela) {
         this.tela = tela;
-        this.votosRegistrados = new ArrayList<>();
+        conectarFirebase(); // Tenta conectar ao banco
 
-        // Cadastrando candidatos fictícios
         candidatos = new ArrayList<>();
         candidatos.add(new Candidato(12345, "Zé da Silva (Vereador)", "Vereador"));
         candidatos.add(new Candidato(54321, "Maria Souza (Vereadora)", "Vereador"));
         candidatos.add(new Candidato(12, "João Prefeito", "Prefeito"));
-        candidatos.add(new Candidato(34, "Ana Candidata", "Prefeito"));
+        candidatos.add(new Candidato(34, "Ana Canditada", "Prefeito"));
+    }
+
+    private void conectarFirebase() {
+        try {
+            // Procura o arquivo na pasta resources que ensinamos o IntelliJ a reconhecer
+            InputStream serviceAccount = getClass().getClassLoader().getResourceAsStream("serviceAccountKey.json");
+
+            if (serviceAccount == null) {
+                System.out.println("AVISO: serviceAccountKey.json nao encontrado. Rodando sem Firebase.");
+                return; // O sistema continua funcionando sem o banco (Modo Offline)
+            }
+
+            FirebaseOptions options = FirebaseOptions.builder()
+                    .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+                    .build();
+
+            if (FirebaseApp.getApps().isEmpty()) {
+                FirebaseApp.initializeApp(options);
+            }
+
+            this.db = FirestoreClient.getFirestore();
+            System.out.println("Firebase conectado com sucesso!");
+        } catch (Exception e) {
+            System.out.println("AVISO: Falha ao conectar no Firebase. Rodando sem banco.");
+        }
     }
 
     public void iniciarVotacao() {
@@ -25,16 +56,25 @@ public class UrnaController {
     }
 
     public void confirmarVoto(int numeroDigitado) {
-        // Salva o voto (mesmo que seja nulo)
-        votosRegistrados.add(new Voto(numeroDigitado, cargoAtual));
-        System.out.println("Voto salvo no sistema: " + numeroDigitado + " para " + cargoAtual);
+        Voto novoVoto = new Voto(cargoAtual, String.valueOf(numeroDigitado));
 
-        // Se acabou de votar para Vereador, vai para Prefeito
+        // Salva no banco em uma Thread separada para não travar a tela do Celeron
+        if (db != null) {
+            new Thread(() -> {
+                try {
+                    db.collection("votos").add(novoVoto).get();
+                    System.out.println("Voto salvo na nuvem!");
+                } catch (Exception e) {
+                    System.out.println("Erro ao salvar na nuvem.");
+                }
+            }).start();
+        }
+
+        // Muda a tela
         if (cargoAtual.equals("Vereador")) {
             this.cargoAtual = "Prefeito";
             tela.mostrarTelaVotacao(cargoAtual);
         } else {
-            // Se acabou de votar para Prefeito, encerra
             tela.mostrarTelaFim();
         }
     }
@@ -45,10 +85,9 @@ public class UrnaController {
                 return c;
             }
         }
-        return null; // Voto nulo
+        return null;
     }
 
-    // Método para o botão "Próximo Eleitor" na tela final
     public void proximoEleitor() {
         tela.mostrarTelaInicial();
     }
