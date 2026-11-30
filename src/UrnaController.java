@@ -24,16 +24,10 @@ public class UrnaController {
         candidatos.add(new Candidato(12, "João Prefeito", "Prefeito"));
         candidatos.add(new Candidato(34, "Ana Canditada", "Prefeito"));
     }
-
     private void conectarFirebase() {
         try {
-            // Procura o arquivo na pasta resources que ensinamos o IntelliJ a reconhecer
-            InputStream serviceAccount = getClass().getClassLoader().getResourceAsStream("serviceAccountKey.json");
-
-            if (serviceAccount == null) {
-                System.out.println("AVISO: serviceAccountKey.json nao encontrado. Rodando sem Firebase.");
-                return; // O sistema continua funcionando sem o banco (Modo Offline)
-            }
+            // A OPÇÃO BRUTA (Caminho absoluto do seu computador)
+            InputStream serviceAccount = new java.io.FileInputStream("/home/theo/IdeaProjects/Urna_Trabalho/src/resources/serviceAccountKey.json");
 
             FirebaseOptions options = FirebaseOptions.builder()
                     .setCredentials(GoogleCredentials.fromStream(serviceAccount))
@@ -46,10 +40,10 @@ public class UrnaController {
             this.db = FirestoreClient.getFirestore();
             System.out.println("Firebase conectado com sucesso!");
         } catch (Exception e) {
-            System.out.println("AVISO: Falha ao conectar no Firebase. Rodando sem banco.");
+            System.err.println("Falha ao conectar: " + e.getMessage());
+            e.printStackTrace(); // Isso vai mostrar o erro real se for a chave privada
         }
     }
-
     public void iniciarVotacao() {
         this.cargoAtual = "Vereador";
         tela.mostrarTelaVotacao(cargoAtual);
