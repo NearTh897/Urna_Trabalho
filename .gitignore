@@ -1,35 +1,11 @@
-### IntelliJ IDEA ###
-out/
+# IntelliJ e arquivos de IDE
 .idea/
 *.iml
-*firebase*.json
+out/
+
+# Dependências e builds
+target/
+
+# Chaves do Firebase
 serviceAccountKey.json
-!**/src/main/**/out/
-!**/src/test/**/out/
-.kotlin
-
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
-.vscode/
-
-### Mac OS ###
-.DS_Store
-/.idea/
+src/resources/serviceAccountKey.json
